@@ -138,14 +138,22 @@ const Home: NextPage = ({ images }: { images: ImageProps[] }) => {
 export default Home;
 
 export async function getStaticProps() {
+  if (!cloudinary) {
+    return {
+      props: {
+        images: [],
+      },
+    }
+  }
+
   const results = await cloudinary.v2.search
     .expression(`folder:${process.env.CLOUDINARY_FOLDER}/*`)
-    .sort_by("public_id", "desc")
+    .sort_by('public_id', 'desc')
     .max_results(400)
-    .execute();
-  let reducedResults: ImageProps[] = [];
+    .execute()
+  let reducedResults: ImageProps[] = []
 
-  let i = 0;
+  let i = 0
   for (let result of results.resources) {
     reducedResults.push({
       id: i,
@@ -153,22 +161,22 @@ export async function getStaticProps() {
       width: result.width,
       public_id: result.public_id,
       format: result.format,
-    });
-    i++;
+    })
+    i++
   }
 
   const blurImagePromises = results.resources.map((image: ImageProps) => {
-    return getBase64ImageUrl(image);
-  });
-  const imagesWithBlurDataUrls = await Promise.all(blurImagePromises);
+    return getBase64ImageUrl(image)
+  })
+  const imagesWithBlurDataUrls = await Promise.all(blurImagePromises)
 
   for (let i = 0; i < reducedResults.length; i++) {
-    reducedResults[i].blurDataUrl = imagesWithBlurDataUrls[i];
+    reducedResults[i].blurDataUrl = imagesWithBlurDataUrls[i]
   }
 
   return {
     props: {
       images: reducedResults,
     },
-  };
+  }
 }
